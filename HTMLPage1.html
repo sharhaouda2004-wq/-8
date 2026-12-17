@@ -1,0 +1,298 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>آلة حاسبة بلغة JavaScript</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1f1b38, #12101e);
+            color: #f4f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 340px;
+            background-color: #232033;
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .calc-title {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #f6b93b;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .display {
+            width: 100%;
+            background-color: #14121d;
+            color: #ffffff;
+            font-size: 2.3rem;
+            font-weight: 700;
+            text-align: left;
+            padding: 18px 16px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 54px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.08s ease, filter 0.15s ease;
+        }
+
+            button:active {
+                transform: scale(0.96);
+            }
+
+            button:hover {
+                filter: brightness(1.12);
+            }
+
+        .btn-num, .btn-dot {
+            background-color: #2f2b44;
+            color: #ffffff;
+        }
+
+        .btn-op {
+            background-color: #3d3322;
+            color: #f7b731;
+        }
+
+        .btn-clear, .btn-back {
+            background-color: #4a232b;
+            color: #ff6b81;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        .btn-eq {
+            grid-column: span 4;
+            background-color: #f7b731;
+            color: #181622;
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .shortcuts {
+            width: 100%;
+            max-width: 560px;
+            background-color: rgba(35, 32, 51, 0.9);
+            border: 1px solid rgba(247, 183, 49, 0.25);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #d6d4e2;
+        }
+
+        .shortcuts-title {
+            color: #f7b731;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="calc-title">آلة حاسبة بلغة JAVASCRIPT</div>
+        <div class="display" id="display" dir="ltr">0</div>
+
+        <div class="buttons" dir="ltr">
+            <button class="btn-clear" data-action="clear">C</button>
+            <button class="btn-back" data-action="backspace" title="حذف آخر رقم">⌫</button>
+            <button class="btn-op" data-action="percent">%</button>
+            <button class="btn-op" data-value="/">÷</button>
+
+            <button class="btn-num" data-value="7">7</button>
+            <button class="btn-num" data-value="8">8</button>
+            <button class="btn-num" data-value="9">9</button>
+            <button class="btn-op" data-value="*">×</button>
+
+            <button class="btn-num" data-value="4">4</button>
+            <button class="btn-num" data-value="5">5</button>
+            <button class="btn-num" data-value="6">6</button>
+            <button class="btn-op" data-value="-">−</button>
+
+            <button class="btn-num" data-value="1">1</button>
+            <button class="btn-num" data-value="2">2</button>
+            <button class="btn-num" data-value="3">3</button>
+            <button class="btn-op" data-value="+">+</button>
+
+            <button class="btn-num btn-zero" data-value="0">0</button>
+            <button class="btn-dot" data-value=".">.</button>
+
+            <button class="btn-eq" data-action="calculate">=</button>
+        </div>
+    </div>
+
+    <div class="shortcuts">
+        <div class="shortcuts-title">اختصارات لوحة المفاتيح</div>
+        استخدم <strong>0–9</strong> لإدخال الأرقام، و <strong>+ - * /</strong> للعمليات الحسابية، و <strong>Enter</strong> أو <strong>=</strong> لحساب النتيجة، و <strong>Escape</strong> للمسح، و <strong>Backspace</strong> لحذف آخر رقم.
+    </div>
+
+    <script>
+    const display = document.getElementById("display");
+    let currentInput = "0";
+    let justCalculated = false;
+
+    function updateDisplay() {
+      display.textContent = currentInput;
+    }
+
+    function appendValue(val) {
+      const operators = ["+", "-", "*", "/"];
+
+      if (justCalculated && !operators.includes(val) && val !== ".") {
+        currentInput = val;
+        justCalculated = false;
+        updateDisplay();
+        return;
+      }
+      justCalculated = false;
+
+      if (currentInput === "Error") {
+        currentInput = operators.includes(val) ? "0" + val : val;
+        updateDisplay();
+        return;
+      }
+
+      if (operators.includes(val)) {
+        const lastChar = currentInput.slice(-1);
+        if (operators.includes(lastChar)) {
+          currentInput = currentInput.slice(0, -1) + val;
+        } else {
+          currentInput += val;
+        }
+        updateDisplay();
+        return;
+      }
+
+      if (val === ".") {
+        const parts = currentInput.split(/[+\-*/]/);
+        const lastPart = parts[parts.length - 1];
+        if (lastPart.includes(".")) return;
+        currentInput += ".";
+        updateDisplay();
+        return;
+      }
+
+      if (currentInput === "0") {
+        currentInput = val;
+      } else {
+        currentInput += val;
+      }
+      updateDisplay();
+    }
+
+    function clearAll() {
+      currentInput = "0";
+      justCalculated = false;
+      updateDisplay();
+    }
+
+    function backspace() {
+      if (currentInput === "Error" || currentInput.length <= 1) {
+        currentInput = "0";
+      } else {
+        currentInput = currentInput.slice(0, -1);
+      }
+      updateDisplay();
+    }
+
+    function applyPercent() {
+      try {
+        const result = Function(`"use strict"; return (${currentInput}) / 100`)();
+        currentInput = Number.isFinite(result) ? String(result) : "Error";
+      } catch {
+        currentInput = "Error";
+      }
+      justCalculated = true;
+      updateDisplay();
+    }
+
+    function calculateResult() {
+      try {
+        const sanitized = currentInput.replace(/[^0-9+\-*/.]/g, "");
+        const result = Function(`"use strict"; return (${sanitized})`)();
+        if (!Number.isFinite(result)) {
+          currentInput = "Error";
+        } else {
+          currentInput = String(Math.round(result * 1e10) / 1e10);
+        }
+      } catch {
+        currentInput = "Error";
+      }
+      justCalculated = true;
+      updateDisplay();
+    }
+
+    document.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.value;
+        const action = btn.dataset.action;
+
+        if (val) appendValue(val);
+        else if (action === "clear") clearAll();
+        else if (action === "backspace") backspace();
+        else if (action === "percent") applyPercent();
+        else if (action === "calculate") calculateResult();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key >= "0" && e.key <= "9") {
+        appendValue(e.key);
+      } else if (["+", "-", "*", "/"].includes(e.key)) {
+        e.preventDefault();
+        appendValue(e.key);
+      } else if (e.key === ".") {
+        appendValue(".");
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculateResult();
+      } else if (e.key === "Escape") {
+        clearAll();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        backspace();
+      }
+    });
+    </script>
+</body>
+</html>
